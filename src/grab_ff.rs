@@ -1,9 +1,12 @@
-use anyhow::{Context, Result};
-use rusqlite::Connection;
-use std::collections::HashMap;
-use std::fs;
+use anyhow::Result;
 
+#[cfg(not(target_os = "android"))]
 pub fn grab_firefox_cookies() -> Result<String> {
+    use anyhow::Context;
+    use rusqlite::Connection;
+    use std::collections::HashMap;
+    use std::fs;
+
     let home = dirs::home_dir().context("Не найдена домашняя директория")?;
     let mut map = HashMap::new();
 
@@ -29,7 +32,12 @@ pub fn grab_firefox_cookies() -> Result<String> {
     }
 
     if !map.contains_key("DnevnikAuth_a") {
-        anyhow::bail!("Вставь Cookie из DevTools в настройках (HttpOnly-куки Firefox не пишет на диск)");
+        anyhow::bail!("Вставь Cookie в настройках");
     }
     Ok(map.into_iter().map(|(k, v)| format!("{}={}", k, v)).collect::<Vec<_>>().join("; "))
+}
+
+#[cfg(target_os = "android")]
+pub fn grab_firefox_cookies() -> Result<String> {
+    anyhow::bail!("На Android вставь Cookie в настройках")
 }
