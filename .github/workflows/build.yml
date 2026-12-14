@@ -51,3 +51,27 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dnevnik-helper-linux-x64
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install cargo-apk
+        run: cargo install cargo-apk
+      - name: Build Android APK
+        run: cargo apk build --release --lib
+      - name: Copy APK
+        run: cp target/release/apk/*.apk dnevnik-helper-android.apk
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnevnik-helper-android-apk
+          path: dnevnik-helper-android.apk
+      - name: Publish APK to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dnevnik-helper-android.apk
