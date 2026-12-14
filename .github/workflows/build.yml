@@ -1,0 +1,35 @@
+name: Build Release (Linux & Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Windows EXE
+        run: cargo build --release
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnevnik-helper-windows-x64
+          path: target/release/dnevnik-cli.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux GUI deps
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
+      - name: Build Linux Binary
+        run: cargo build --release
+      - name: Upload Linux Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnevnik-helper-linux-x64
+          path: target/release/dnevnik-cli
