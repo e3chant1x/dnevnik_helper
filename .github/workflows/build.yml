@@ -19,11 +19,6 @@ jobs:
         run: cargo build --release
       - name: Rename binary
         run: copy target\release\dnevnik-cli.exe dnevnik-helper-windows-x64.exe
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: dnevnik-helper-windows-x64
-          path: dnevnik-helper-windows-x64.exe
       - name: Publish Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -41,11 +36,6 @@ jobs:
         run: cargo build --release
       - name: Rename binary
         run: cp target/release/dnevnik-cli dnevnik-helper-linux-x64
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: dnevnik-helper-linux-x64
-          path: dnevnik-helper-linux-x64
       - name: Publish Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -59,17 +49,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-      - name: Install cargo-apk
-        run: cargo install cargo-apk
+      - name: Install cargo-apk and Android SDK 34
+        run: |
+          cargo install cargo-apk
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Build Android APK
         run: cargo apk build --release --lib
       - name: Copy APK
         run: cp target/release/apk/*.apk dnevnik-helper-android.apk
-      - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: dnevnik-helper-android-apk
-          path: dnevnik-helper-android.apk
       - name: Publish APK to Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2

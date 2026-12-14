@@ -28,3 +28,5 @@ package = "com.e3chant1x.dnevnikhelper"
 label = "Dnevnik Helper"
 build_targets = ["aarch64-linux-android"]
 permissions = ["android.permission.INTERNET"]
+target_sdk_version = 34
+min_sdk_version = 24
